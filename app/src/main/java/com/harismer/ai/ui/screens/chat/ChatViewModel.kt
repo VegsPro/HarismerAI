@@ -10,6 +10,8 @@ import com.harismer.ai.data.repository.SettingsRepository
 import com.harismer.ai.network.ApiException
 import com.harismer.ai.network.ChatMessageDto
 import com.harismer.ai.network.OpenRouterProxy
+import com.harismer.ai.network.ProxyManager
+import com.harismer.ai.network.ProxyMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
@@ -23,7 +25,8 @@ class ChatViewModel @Inject constructor(
     private val characterRepository: CharacterRepository,
     private val chatRepository: ChatRepository,
     private val proxy: OpenRouterProxy,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val proxyManager: ProxyManager
 ) : ViewModel() {
 
     private val _character = MutableStateFlow<CharacterEntity?>(null)
@@ -88,6 +91,18 @@ class ChatViewModel @Inject constructor(
             _isGenerating.value = true
 
             try {
+                // Ensure OpenRouter key is present for direct mode
+                val pcfg = proxyManager.config.first()
+                if (pcfg.openRouterApiKey.isBlank() && pcfg.mode != ProxyMode.DIRECT && pcfg.mode != ProxyMode.RELAY) {
+                    _error.value = "OpenRouter API key is empty. Profile → Settings → Proxy → paste key → Save → OpenRouter Direct"
+                    chatRepository.updateMessageContent(assistantId, "⚠️ Set OpenRouter API key in Proxy settings", false)
+                    _isGenerating.value = false
+                    return@launch
+                }
+                // Prefer direct OpenRouter when key is set
+                if (pcfg.openRouterApiKey.isNotBlank() && pcfg.mode == ProxyMode.AUTO) {
+                    proxyManager.saveConfig(pcfg.copy(mode = ProxyMode.OPENROUTER_DIRECT))
+                }
                 val recent = chatRepository.getRecentMessages(cid, 16)
                 val memories = chatRepository.getTopMemories(char.id, 6)
                 val summary = chatRepository.getSummary(cid)?.summary
@@ -139,9 +154,10 @@ class ChatViewModel @Inject constructor(
                         _error.value = msg
                         chatRepository.updateMessageContent(assistantId, "⚠️ $msg", false)
                     } catch (e: Exception) {
-                        if (e.message?.contains("canceled", true) != true) {
-                            _error.value = "Connection failed. Open Settings → Proxy, set OpenRouter API Key and mode Auto or OpenRouter Direct."
-                            chatRepository.updateMessageContent(assistantId, "⚠️ Connection failed — configure OpenRouter key in Proxy settings", false)
+                        if (e.message?.contains("canceled", true) != true && e.message?.contains("Job was cancelled", true) != true) {
+                            val detail = (e.message ?: e.javaClass.simpleName).take(180)
+                            _error.value = detail
+                            chatRepository.updateMessageContent(assistantId, "⚠️ $detail", false)
                         }
                     } finally {
                         _isGenerating.value = false

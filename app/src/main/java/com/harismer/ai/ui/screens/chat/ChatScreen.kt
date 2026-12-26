@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.harismer.ai.data.local.entity.MessageEntity
 import com.harismer.ai.ui.theme.AccentElectric
+import com.harismer.ai.ui.components.CharacterAvatar
 import androidx.compose.ui.res.stringResource
 import com.harismer.ai.R
 import kotlinx.coroutines.launch
@@ -61,19 +62,12 @@ fun ChatScreen(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(Color(character?.avatarColor ?: 0xFF0EA5E9)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                (character?.name ?: "?").take(1),
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        CharacterAvatar(
+                            name = character?.name ?: "?",
+                            avatarUrl = character?.avatarUrl,
+                            avatarColor = character?.avatarColor ?: 0xFF0EA5E9,
+                            size = 36.dp
+                        )
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(character?.name ?: "…", style = MaterialTheme.typography.titleMedium)

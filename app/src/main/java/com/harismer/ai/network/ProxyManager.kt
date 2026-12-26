@@ -197,14 +197,14 @@ class ProxyManager @Inject constructor(
     private data class RouteResult(val route: String, val diag: Diagnostics)
 
     private fun autoSelect(c: ProxyConfig): RouteResult {
-        // 1) Backend worker if reachable
-        val direct = tryBackend(c.backendUrl, "direct")
-        if (direct.diag.backend) return direct
-        // 2) Direct OpenRouter if key present
+        // 1) Direct OpenRouter first when key is present (backend Worker may be undeployed)
         if (c.openRouterApiKey.isNotBlank()) {
             val or = tryOpenRouterDirect(c)
             if (or.diag.openRouter) return or
         }
+        // 2) Backend worker if reachable
+        val direct = tryBackend(c.backendUrl, "direct")
+        if (direct.diag.backend) return direct
         // 3) Relays
         val relay = tryRelays(c)
         if (relay.diag.backend) return relay

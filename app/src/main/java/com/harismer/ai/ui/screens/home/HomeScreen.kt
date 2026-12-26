@@ -25,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.harismer.ai.data.local.entity.CharacterEntity
 import com.harismer.ai.data.local.entity.ChatEntity
 import com.harismer.ai.ui.theme.AccentElectric
+import com.harismer.ai.ui.components.CharacterAvatar
 import androidx.compose.ui.res.stringResource
 import com.harismer.ai.R
 
@@ -185,24 +186,12 @@ fun CharacterCard(
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Column(Modifier.padding(12.dp)) {
-            Box(
-                Modifier
-                    .size(if (compact) 48.dp else 56.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(character.avatarColor), Color(character.avatarColor).copy(alpha = 0.6f))
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    character.name.take(1),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            CharacterAvatar(
+                name = character.name,
+                avatarUrl = character.avatarUrl,
+                avatarColor = character.avatarColor,
+                size = if (compact) 48.dp else 56.dp
+            )
             Spacer(Modifier.height(10.dp))
             Text(
                 character.name,
@@ -238,19 +227,12 @@ private fun ContinueChatRow(chat: ChatEntity, character: CharacterEntity?, onCli
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(Color(character?.avatarColor ?: 0xFF0EA5E9)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                (character?.name ?: "?").take(1),
-                color = Color.White,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        CharacterAvatar(
+            name = character?.name ?: "?",
+            avatarUrl = character?.avatarUrl,
+            avatarColor = character?.avatarColor ?: 0xFF0EA5E9,
+            size = 44.dp
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(character?.name ?: chat.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)

@@ -23,6 +23,16 @@ class CharacterRepository @Inject constructor(
         val existing = dao.getAll().first()
         if (existing.isEmpty()) {
             dao.insertAll(SeedData.defaultCharacters())
+        } else {
+            // Refresh stock characters (avatars, copy) without wiping user-created ones
+            SeedData.defaultCharacters().forEach { seed ->
+                val cur = dao.getById(seed.id)
+                if (cur == null) {
+                    dao.insert(seed)
+                } else if (!cur.isUserCreated && (cur.avatarUrl.isNullOrBlank() || cur.avatarUrl != seed.avatarUrl)) {
+                    dao.insert(seed.copy(isFavorite = cur.isFavorite, chatCount = cur.chatCount))
+                }
+            }
         }
     }
 

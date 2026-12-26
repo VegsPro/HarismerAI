@@ -27,6 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.harismer.ai.data.local.entity.CharacterEntity
 import com.harismer.ai.ui.screens.home.CharacterCard
 import com.harismer.ai.ui.theme.AccentElectric
+import com.harismer.ai.ui.components.CharacterAvatar
 
 @Composable
 fun DiscoverScreen(
@@ -105,15 +106,12 @@ fun CharacterListItem(character: CharacterEntity, onClick: () -> Unit) {
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(Color(character.avatarColor)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(character.name.take(1), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-        }
+        CharacterAvatar(
+            name = character.name,
+            avatarUrl = character.avatarUrl,
+            avatarColor = character.avatarColor,
+            size = 56.dp
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(character.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
@@ -175,15 +173,13 @@ fun CharacterDetailScreen(
                     .padding(padding)
                     .padding(20.dp)
             ) {
-                Box(
-                    Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .background(Color(char.avatarColor))
-                        .align(Alignment.CenterHorizontally),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(char.name.take(1), color = Color.White, style = MaterialTheme.typography.displayLarge)
+                Box(Modifier.align(Alignment.CenterHorizontally)) {
+                    CharacterAvatar(
+                        name = char.name,
+                        avatarUrl = char.avatarUrl,
+                        avatarColor = char.avatarColor,
+                        size = 96.dp
+                    )
                 }
                 Spacer(Modifier.height(16.dp))
                 Text(char.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))

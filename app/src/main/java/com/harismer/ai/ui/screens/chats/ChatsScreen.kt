@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.harismer.ai.data.local.entity.ChatEntity
 import com.harismer.ai.ui.theme.AccentElectric
+import com.harismer.ai.ui.components.CharacterAvatar
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -56,6 +57,7 @@ fun ChatsScreen(
                         chat = chat,
                         characterName = char?.name ?: chat.title,
                         avatarColor = char?.avatarColor ?: 0xFF0EA5E9,
+                        avatarUrl = char?.avatarUrl,
                         onClick = { onChatClick(chat.id, chat.characterId) },
                         onDelete = { vm.delete(chat.id) },
                         onPin = { vm.togglePin(chat) }
@@ -71,6 +73,7 @@ private fun ChatRow(
     chat: ChatEntity,
     characterName: String,
     avatarColor: Long,
+    avatarUrl: String? = null,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     onPin: () -> Unit
@@ -87,12 +90,12 @@ private fun ChatRow(
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            Modifier.size(48.dp).clip(CircleShape).background(Color(avatarColor)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(characterName.take(1), color = Color.White, fontWeight = FontWeight.Bold)
-        }
+        CharacterAvatar(
+            name = characterName,
+            avatarUrl = avatarUrl,
+            avatarColor = avatarColor,
+            size = 48.dp
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
