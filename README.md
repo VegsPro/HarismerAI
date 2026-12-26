@@ -4,7 +4,7 @@ Premium Android app for chatting with AI characters. Inspired by Character.AI co
 
 **Package:** `com.harismer.ai`  
 **Min SDK:** 26 (Android 8.0)  
-**Version:** 1.0.0
+**Version:** 1.1.0
 
 ## Features
 

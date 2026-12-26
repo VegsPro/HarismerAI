@@ -1,6 +1,5 @@
 package com.harismer.ai.network
 
-import com.harismer.ai.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -11,15 +10,11 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Serializable
-data class ChatMessageDto(
-    val role: String,
-    val content: String
-)
+data class ChatMessageDto(val role: String, val content: String)
 
 @Serializable
 data class ChatRequestDto(
@@ -32,10 +27,10 @@ data class ChatRequestDto(
 
 @Singleton
 class OpenRouterProxy @Inject constructor(
-    private val client: OkHttpClient
+    private val baseClient: OkHttpClient,
+    private val proxyManager: ProxyManager
 ) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    private val baseUrl = BuildConfig.API_BASE_URL.trimEnd('/')
 
     fun streamChat(
         messages: List<ChatMessageDto>,
@@ -43,26 +38,19 @@ class OpenRouterProxy @Inject constructor(
         maxTokens: Int = 1024,
         topP: Float = 0.95f
     ): Flow<String> = flow {
-        val body = ChatRequestDto(
-            messages = messages,
-            temperature = temperature,
-            max_tokens = maxTokens,
-            top_p = topP,
-            stream = true
-        )
+        val client = proxyManager.buildClient(baseClient)
+        val baseUrl = proxyManager.effectiveBaseUrl()
+        val body = ChatRequestDto(messages, temperature, maxTokens, topP, true)
         val requestBody = json.encodeToString(ChatRequestDto.serializer(), body)
             .toRequestBody("application/json".toMediaType())
-
         val request = Request.Builder()
             .url("$baseUrl/v1/chat/completions")
             .post(requestBody)
             .header("Accept", "text/event-stream")
             .build()
-
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                val err = response.body?.string() ?: "HTTP ${response.code}"
-                throw ApiException(response.code, err)
+                throw ApiException(response.code, response.body?.string() ?: "HTTP ${response.code}")
             }
             val source = response.body?.source() ?: throw ApiException(500, "Empty body")
             val buffer = StringBuilder()
@@ -78,60 +66,14 @@ class OpenRouterProxy @Inject constructor(
                             buffer.append(delta)
                             emit(buffer.toString())
                         }
-                    } catch (_: Exception) {
-                        // ignore malformed chunks
-                    }
+                    } catch (_: Exception) {}
                 }
             }
         }
     }.flowOn(Dispatchers.IO)
-
-    suspend fun nonStreamChat(
-        messages: List<ChatMessageDto>,
-        temperature: Float = 0.8f,
-        maxTokens: Int = 1024
-    ): String {
-        val body = ChatRequestDto(messages, temperature, maxTokens, stream = false)
-        val requestBody = json.encodeToString(ChatRequestDto.serializer(), body)
-            .toRequestBody("application/json".toMediaType())
-        val request = Request.Builder()
-            .url("$baseUrl/v1/chat/completions")
-            .post(requestBody)
-            .build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                throw ApiException(response.code, response.body?.string() ?: "Error")
-            }
-            val text = response.body?.string() ?: ""
-            val parsed = json.decodeFromString(NonStreamResponse.serializer(), text)
-            return parsed.choices?.firstOrNull()?.message?.content ?: ""
-        }
-    }
 }
 
-@Serializable
-data class StreamChunk(
-    val choices: List<StreamChoice>? = null
-)
-
-@Serializable
-data class StreamChoice(
-    val delta: StreamDelta? = null
-)
-
-@Serializable
-data class StreamDelta(
-    val content: String? = null
-)
-
-@Serializable
-data class NonStreamResponse(
-    val choices: List<NonStreamChoice>? = null
-)
-
-@Serializable
-data class NonStreamChoice(
-    val message: ChatMessageDto? = null
-)
-
+@Serializable data class StreamChunk(val choices: List<StreamChoice>? = null)
+@Serializable data class StreamChoice(val delta: StreamDelta? = null)
+@Serializable data class StreamDelta(val content: String? = null)
 class ApiException(val code: Int, override val message: String) : Exception(message)

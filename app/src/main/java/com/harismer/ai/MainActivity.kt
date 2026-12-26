@@ -13,12 +13,14 @@ import com.harismer.ai.ui.navigation.HarismerNavHost
 import com.harismer.ai.ui.theme.HarismerTheme
 import com.harismer.ai.ui.theme.ThemeMode
 import com.harismer.ai.ui.theme.ThemeViewModel
+import com.harismer.ai.util.LocaleHelper
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocaleHelper.apply(this, LocaleHelper.currentTag(this))
         enableEdgeToEdge()
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {

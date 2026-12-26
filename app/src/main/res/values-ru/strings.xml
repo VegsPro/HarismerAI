@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HarismerAI</string>
+
+    <string name="lang_welcome_title">Добро пожаловать в HarismerAI</string>
+    <string name="lang_welcome_desc">Выберите предпочтительный язык.</string>
+    <string name="lang_russian">Русский</string>
+    <string name="lang_russian_sub">Русский язык</string>
+    <string name="lang_english">English</string>
+    <string name="lang_english_sub">English Language</string>
+    <string name="lang_system">Как в системе</string>
+
+    <string name="onboard_1_title">Добро пожаловать в HarismerAI</string>
+    <string name="onboard_1_desc">Общайтесь с уникальными AI-персонажами — героями фэнтези, киберпанк-хакерами, тёплыми компаньонами и другими.</string>
+    <string name="onboard_2_title">Создайте своего</string>
+    <string name="onboard_2_desc">Придумайте персонажа с характером, сценарием и памятью. Они хранятся на вашем устройстве.</string>
+    <string name="onboard_3_title">Приватно и мощно</string>
+    <string name="onboard_3_desc">Диалоги остаются локально. AI работает через защищённый прокси — ключ никогда не попадает в приложение.</string>
+    <string name="onboard_next">Далее</string>
+    <string name="onboard_back">Назад</string>
+    <string name="onboard_start">Начать</string>
+
+    <string name="nav_home">Главная</string>
+    <string name="nav_discover">Обзор</string>
+    <string name="nav_create">Создать</string>
+    <string name="nav_chats">Чаты</string>
+    <string name="nav_profile">Профиль</string>
+
+    <string name="home_greeting">Привет, исследователь ✨</string>
+    <string name="home_recommended">Рекомендуем</string>
+    <string name="home_continue">Продолжить общение</string>
+    <string name="home_discover">Обзор</string>
+    <string name="home_see_all">Все</string>
+    <string name="home_start_chatting">Начните общение…</string>
+    <string name="search">Поиск</string>
+    <string name="notifications">Уведомления</string>
+
+    <string name="discover_title">Обзор</string>
+    <string name="discover_search_hint">Поиск персонажей…</string>
+    <string name="category_all">Все</string>
+    <string name="start_chat">Начать чат</string>
+    <string name="personality">Характер</string>
+    <string name="greeting_label">Приветствие</string>
+    <string name="chats_count">%1$d чатов</string>
+
+    <string name="create_title">Создать персонажа</string>
+    <string name="field_name">Имя *</string>
+    <string name="field_short_desc">Краткое описание</string>
+    <string name="field_long_desc">Подробное описание</string>
+    <string name="field_personality">Характер</string>
+    <string name="field_scenario">Сценарий</string>
+    <string name="field_greeting">Приветственное сообщение</string>
+    <string name="field_instructions">Инструкции персонажа (системный промпт)</string>
+    <string name="field_categories">Категории (через запятую)</string>
+    <string name="visibility">Видимость</string>
+    <string name="vis_private">Приватный</string>
+    <string name="vis_unlisted">По ссылке</string>
+    <string name="vis_public">Публичный</string>
+    <string name="create_and_chat">Создать и общаться</string>
+    <string name="preview">Превью</string>
+
+    <string name="chats_title">Чаты</string>
+    <string name="chats_empty">Пока нет диалогов.\nНачните общение с персонажем!</string>
+    <string name="no_messages_yet">Сообщений пока нет</string>
+    <string name="delete">Удалить</string>
+    <string name="pin">Закрепить</string>
+    <string name="archive">Архив</string>
+
+    <string name="message_hint">Сообщение…</string>
+    <string name="send">Отправить</string>
+    <string name="stop">Стоп</string>
+    <string name="typing">печатает…</string>
+    <string name="regenerate">Перегенерировать</string>
+    <string name="clear_chat">Очистить чат</string>
+    <string name="copy">Копировать</string>
+    <string name="edit">Изменить</string>
+    <string name="back">Назад</string>
+    <string name="connection_error">Ошибка соединения. Проверьте интернет или прокси.</string>
+    <string name="auth_error">Ошибка авторизации. Проверьте настройки бэкенда.</string>
+    <string name="rate_limit">Превышен лимит запросов. Подождите немного.</string>
+    <string name="server_unavailable">Сервер временно недоступен.</string>
+    <string name="no_route">Нет доступных маршрутов. Настройте прокси в Настройках.</string>
+
+    <string name="profile_title">Профиль</string>
+    <string name="my_characters">Мои персонажи</string>
+    <string name="favorites">Избранное</string>
+    <string name="created_count">Создано</string>
+    <string name="favorites_count">Избранное</string>
+    <string name="no_custom_chars">Пока нет своих персонажей. Создайте!</string>
+    <string name="settings">Настройки</string>
+    <string name="default_user">Пользователь Harismer</string>
+    <string name="default_bio">Исследую AI-персонажей и истории</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="appearance">Оформление</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="language">Язык</string>
+    <string name="ai_generation">Генерация AI</string>
+    <string name="temperature">Температура: %1$.2f</string>
+    <string name="max_tokens">Макс. токенов: %1$d</string>
+    <string name="top_p">Top P: %1$.2f</string>
+    <string name="ai_language">Язык ответов AI</string>
+    <string name="ai_lang_auto">Автоматически</string>
+    <string name="ai_lang_ru">Русский</string>
+    <string name="ai_lang_en">English</string>
+    <string name="proxy_settings">Прокси и соединение</string>
+    <string name="about">О приложении</string>
+    <string name="about_version">HarismerAI v%1$s</string>
+    <string name="about_backend">Бэкенд: OpenRouter через защищённый прокси</string>
+    <string name="about_model">Модель задаётся секретом OPENROUTER_MODEL на сервере.</string>
+    <string name="about_privacy">Конфиденциальность: чаты и персонажи хранятся локально. Прокси только пересылает сообщения и не сохраняет диалоги.</string>
+
+    <string name="proxy_title">Прокси и соединение</string>
+    <string name="proxy_current_mode">Текущий режим</string>
+    <string name="proxy_current_route">Текущий маршрут</string>
+    <string name="proxy_status">Статус</string>
+    <string name="proxy_last_check">Последняя проверка</string>
+    <string name="proxy_mode_auto">Авто</string>
+    <string name="proxy_mode_direct">Напрямую</string>
+    <string name="proxy_mode_http">HTTP-прокси</string>
+    <string name="proxy_mode_socks5">SOCKS5</string>
+    <string name="proxy_mode_relay">Удалённый шлюз</string>
+    <string name="proxy_host">Хост прокси</string>
+    <string name="proxy_port">Порт</string>
+    <string name="proxy_username">Имя пользователя</string>
+    <string name="proxy_password">Пароль</string>
+    <string name="proxy_type">Тип прокси</string>
+    <string name="proxy_test">Проверить соединение</string>
+    <string name="proxy_retry">Повторить</string>
+    <string name="proxy_relay_url">URL шлюза (Relay)</string>
+    <string name="proxy_add_relay">Добавить шлюз</string>
+    <string name="diag_internet">Интернет доступен</string>
+    <string name="diag_backend">Бэкенд доступен</string>
+    <string name="diag_openrouter">OpenRouter через бэкенд</string>
+    <string name="diag_proxy">Прокси доступен</string>
+    <string name="diag_latency">Задержка</string>
+    <string name="diag_last_success">Последнее успешное соединение</string>
+    <string name="diag_last_error">Последняя ошибка</string>
+    <string name="status_connected">Подключено</string>
+    <string name="status_connecting">Подключение…</string>
+    <string name="status_proxy_unavailable">Прокси недоступен</string>
+    <string name="status_backend_unavailable">Бэкенд недоступен</string>
+    <string name="status_auth_failed">Ошибка аутентификации</string>
+    <string name="status_timeout">Тайм-аут</string>
+    <string name="status_no_routes">Нет доступных маршрутов</string>
+    <string name="status_failed">Соединение не установлено</string>
+    <string name="ms_unit">%1$d мс</string>
+    <string name="never">Никогда</string>
+    <string name="save">Сохранить</string>
+
+    <string name="ok">ОК</string>
+    <string name="cancel">Отмена</string>
+    <string name="confirm">Подтвердить</string>
+    <string name="loading">Загрузка…</string>
+    <string name="error">Ошибка</string>
+    <string name="retry">Повторить</string>
+    <string name="empty">Здесь пока пусто</string>
+</resources>

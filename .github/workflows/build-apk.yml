@@ -72,30 +72,30 @@ jobs:
       - name: Rename APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/HarismerAI-v1.0.0-release.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/HarismerAI-v1.1.0-release.apk
           ls -lh dist/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HarismerAI-v1.0.0-release
-          path: dist/HarismerAI-v1.0.0-release.apk
+          name: HarismerAI-v1.1.0-release
+          path: dist/HarismerAI-v1.1.0-release.apk
           retention-days: 30
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         if: success()
         with:
-          tag_name: v1.0.0
-          name: HarismerAI v1.0.0
+          tag_name: v1.1.0
+          name: HarismerAI v1.1.0
           body: |
-            ## HarismerAI v1.0.0
+            ## HarismerAI v1.1.0
             - Jetpack Compose UI (Home, Discover, Create, Chats, Profile)
             - Local Room database
             - Streaming chat via Cloudflare Worker proxy
             - Dark / Light / System themes
             - Signed APK (v1 + v2 + v3)
-          files: dist/HarismerAI-v1.0.0-release.apk
+          files: dist/HarismerAI-v1.1.0-release.apk
           draft: false
           prerelease: false
         env:

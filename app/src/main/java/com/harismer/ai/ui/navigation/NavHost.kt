@@ -19,6 +19,13 @@ import com.harismer.ai.ui.screens.create.CreateScreen
 import com.harismer.ai.ui.screens.discover.DiscoverScreen
 import com.harismer.ai.ui.screens.home.HomeScreen
 import com.harismer.ai.ui.screens.onboarding.OnboardingScreen
+import com.harismer.ai.ui.screens.language.LanguageScreen
+import com.harismer.ai.ui.screens.proxy.ProxySettingsScreen
+import com.harismer.ai.util.LocaleHelper
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.harismer.ai.R
 import com.harismer.ai.ui.screens.profile.ProfileScreen
 import com.harismer.ai.ui.screens.settings.SettingsScreen
 import com.harismer.ai.ui.theme.AccentElectric
@@ -39,22 +46,38 @@ val bottomScreens = listOf(Screen.Home, Screen.Discover, Screen.Create, Screen.C
 @Composable
 fun HarismerNavHost() {
     val navController = rememberNavController()
+    val context = LocalContext.current
     val settingsRepo = hiltViewModel<OnboardingVm>().settingsRepository
     var onboardingDone by remember { mutableStateOf<Boolean?>(null) }
+    val langChosen = remember { LocaleHelper.hasChosen(context) }
     LaunchedEffect(Unit) {
         onboardingDone = settingsRepo.onboardingDone.first()
     }
     if (onboardingDone == null) return
 
-    val start = if (onboardingDone == true) Screen.Home.route else "onboarding"
+    val start = when {
+        !langChosen -> "language"
+        onboardingDone != true -> "onboarding"
+        else -> Screen.Home.route
+    }
 
     NavHost(navController = navController, startDestination = start) {
+        composable("language") {
+            LanguageScreen(onSelected = {
+                navController.navigate("onboarding") {
+                    popUpTo("language") { inclusive = true }
+                }
+            })
+        }
         composable("onboarding") {
             OnboardingScreen(onFinish = {
                 navController.navigate(Screen.Home.route) {
                     popUpTo("onboarding") { inclusive = true }
                 }
             })
+        }
+        composable("proxy") {
+            ProxySettingsScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.Home.route) {
             MainScaffold(navController, Screen.Home) {
@@ -121,7 +144,10 @@ fun HarismerNavHost() {
             )
         }
         composable("settings") {
-            SettingsScreen(onBack = { navController.popBackStack() })
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onProxy = { navController.navigate("proxy") }
+            )
         }
     }
 }
@@ -138,6 +164,20 @@ private fun MainScaffold(
                 containerColor = MaterialTheme.colorScheme.surface,
                 tonalElevation = 0.dp
             ) {
+                val labels = mapOf(
+                    Screen.Home.route to stringResource(R.string.nav_home),
+                    Screen.Discover.route to stringResource(R.string.nav_discover),
+                    Screen.Create.route to stringResource(R.string.nav_create),
+                    Screen.Chats.route to stringResource(R.string.nav_chats),
+                    Screen.Profile.route to stringResource(R.string.nav_profile)
+                )
+                val iconRes = mapOf(
+                    Screen.Home.route to R.drawable.ic_home,
+                    Screen.Discover.route to R.drawable.ic_discover,
+                    Screen.Create.route to R.drawable.ic_create,
+                    Screen.Chats.route to R.drawable.ic_chats,
+                    Screen.Profile.route to R.drawable.ic_profile
+                )
                 bottomScreens.forEach { screen ->
                     val selected = current.route == screen.route
                     NavigationBarItem(
@@ -153,11 +193,11 @@ private fun MainScaffold(
                         },
                         icon = {
                             Icon(
-                                if (selected) screen.selectedIcon else screen.icon,
-                                contentDescription = screen.label
+                                painter = painterResource(iconRes[screen.route]!!),
+                                contentDescription = labels[screen.route]
                             )
                         },
-                        label = { Text(screen.label) },
+                        label = { Text(labels[screen.route] ?: screen.label) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = AccentElectric,
                             selectedTextColor = AccentElectric,
