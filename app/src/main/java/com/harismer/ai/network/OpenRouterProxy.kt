@@ -6,6 +6,11 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -15,15 +20,6 @@ import javax.inject.Singleton
 
 @Serializable
 data class ChatMessageDto(val role: String, val content: String)
-
-@Serializable
-data class ChatRequestDto(
-    val messages: List<ChatMessageDto>,
-    val temperature: Float = 0.8f,
-    val max_tokens: Int = 1024,
-    val top_p: Float = 0.95f,
-    val stream: Boolean = true
-)
 
 @Singleton
 class OpenRouterProxy @Inject constructor(
@@ -39,18 +35,42 @@ class OpenRouterProxy @Inject constructor(
         topP: Float = 0.95f
     ): Flow<String> = flow {
         val client = proxyManager.buildClient(baseClient)
+        val direct = proxyManager.useDirectOpenRouter()
         val baseUrl = proxyManager.effectiveBaseUrl()
-        val body = ChatRequestDto(messages, temperature, maxTokens, topP, true)
-        val requestBody = json.encodeToString(ChatRequestDto.serializer(), body)
-            .toRequestBody("application/json".toMediaType())
-        val request = Request.Builder()
+        val model = if (direct) proxyManager.openRouterModel() else null
+        val apiKey = if (direct) proxyManager.openRouterKey() else null
+
+        val bodyObj = buildJsonObject {
+            if (model != null) put("model", model)
+            put("temperature", temperature)
+            put("max_tokens", maxTokens)
+            put("top_p", topP)
+            put("stream", true)
+            putJsonArray("messages") {
+                messages.forEach { m ->
+                    add(buildJsonObject {
+                        put("role", m.role)
+                        put("content", m.content)
+                    })
+                }
+            }
+        }
+        val requestBody = bodyObj.toString().toRequestBody("application/json".toMediaType())
+
+        val reqBuilder = Request.Builder()
             .url("$baseUrl/v1/chat/completions")
             .post(requestBody)
             .header("Accept", "text/event-stream")
-            .build()
-        client.newCall(request).execute().use { response ->
+        if (!apiKey.isNullOrBlank()) {
+            reqBuilder.header("Authorization", "Bearer $apiKey")
+            reqBuilder.header("HTTP-Referer", "https://harismer.ai")
+            reqBuilder.header("X-Title", "HarismerAI")
+        }
+
+        client.newCall(reqBuilder.build()).execute().use { response ->
             if (!response.isSuccessful) {
-                throw ApiException(response.code, response.body?.string() ?: "HTTP ${response.code}")
+                val err = response.body?.string() ?: "HTTP ${response.code}"
+                throw ApiException(response.code, err)
             }
             val source = response.body?.source() ?: throw ApiException(500, "Empty body")
             val buffer = StringBuilder()
@@ -61,13 +81,20 @@ class OpenRouterProxy @Inject constructor(
                     if (data == "[DONE]") break
                     try {
                         val chunk = json.decodeFromString(StreamChunk.serializer(), data)
-                        val delta = chunk.choices?.firstOrNull()?.delta?.content
-                        if (!delta.isNullOrEmpty()) {
-                            buffer.append(delta)
+                        val delta = chunk.choices?.firstOrNull()?.delta
+                        val piece = delta?.content
+                            ?: delta?.reasoning
+                            ?: ""
+                        if (piece.isNotEmpty()) {
+                            buffer.append(piece)
                             emit(buffer.toString())
                         }
                     } catch (_: Exception) {}
                 }
+            }
+            // If stream ended with empty content, try to emit what we have
+            if (buffer.isEmpty()) {
+                // nothing
             }
         }
     }.flowOn(Dispatchers.IO)
@@ -75,5 +102,8 @@ class OpenRouterProxy @Inject constructor(
 
 @Serializable data class StreamChunk(val choices: List<StreamChoice>? = null)
 @Serializable data class StreamChoice(val delta: StreamDelta? = null)
-@Serializable data class StreamDelta(val content: String? = null)
+@Serializable data class StreamDelta(
+    val content: String? = null,
+    val reasoning: String? = null
+)
 class ApiException(val code: Int, override val message: String) : Exception(message)

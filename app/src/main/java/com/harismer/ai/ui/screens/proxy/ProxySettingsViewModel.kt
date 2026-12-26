@@ -25,16 +25,22 @@ class ProxySettingsViewModel @Inject constructor(
 
     fun setMode(mode: ProxyMode) {
         viewModelScope.launch {
-            val cur = config.value
-            proxyManager.saveConfig(cur.copy(mode = mode))
+            proxyManager.saveConfig(config.value.copy(mode = mode))
         }
     }
 
-    fun save(host: String, port: Int, user: String, pass: String, relay: String) {
+    fun save(
+        host: String, port: Int, user: String, pass: String, relay: String,
+        orKey: String, orModel: String, backendUrl: String
+    ) {
         viewModelScope.launch {
             val cur = config.value
             proxyManager.saveConfig(
-                cur.copy(host = host.trim(), port = port, username = user, password = pass, relayUrl = relay.trim())
+                cur.copy(
+                    host = host.trim(), port = port, username = user, password = pass,
+                    relayUrl = relay.trim(), openRouterApiKey = orKey, openRouterModel = orModel,
+                    backendUrl = backendUrl.ifBlank { cur.backendUrl }
+                )
             )
         }
     }

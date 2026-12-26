@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.harismer.ai.data.local.entity.MessageEntity
 import com.harismer.ai.ui.theme.AccentElectric
+import androidx.compose.ui.res.stringResource
+import com.harismer.ai.R
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,22 +78,22 @@ fun ChatScreen(
                         Column {
                             Text(character?.name ?: "…", style = MaterialTheme.typography.titleMedium)
                             if (isGenerating) {
-                                Text("typing…", style = MaterialTheme.typography.bodySmall, color = AccentElectric)
+                                Text(stringResource(R.string.typing), style = MaterialTheme.typography.bodySmall, color = AccentElectric)
                             }
                         }
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { vm.regenerate() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Regenerate")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.regenerate))
                     }
                     IconButton(onClick = { vm.clearChat() }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Clear")
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.clear_chat))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -124,7 +126,7 @@ fun ChatScreen(
                         value = input,
                         onValueChange = { input = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Message…") },
+                        placeholder = { Text(stringResource(R.string.message_hint)) },
                         maxLines = 5,
                         shape = RoundedCornerShape(24.dp),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -153,7 +155,7 @@ fun ChatScreen(
                     ) {
                         Icon(
                             if (isGenerating) Icons.Default.Stop else Icons.Default.Send,
-                            contentDescription = if (isGenerating) "Stop" else "Send",
+                            contentDescription = if (isGenerating) stringResource(R.string.stop) else stringResource(R.string.send),
                             tint = Color.White
                         )
                     }

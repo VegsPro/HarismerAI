@@ -25,6 +25,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.harismer.ai.data.local.entity.CharacterEntity
 import com.harismer.ai.data.local.entity.ChatEntity
 import com.harismer.ai.ui.theme.AccentElectric
+import androidx.compose.ui.res.stringResource
+import com.harismer.ai.R
 
 @Composable
 fun HomeScreen(
@@ -60,16 +62,16 @@ fun HomeScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "Hello, explorer ✨",
+                        stringResource(R.string.home_greeting),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = {}) {
-                    Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search), tint = MaterialTheme.colorScheme.onSurface)
                 }
                 IconButton(onClick = {}) {
-                    Icon(Icons.Default.Notifications, contentDescription = "Notifications", tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.notifications), tint = MaterialTheme.colorScheme.onSurface)
                 }
                 Box(
                     Modifier
@@ -85,7 +87,7 @@ fun HomeScreen(
 
         // Recommended
         item {
-            SectionHeader("Recommended", onSeeAll)
+            SectionHeader(stringResource(R.string.home_recommended), onSeeAll)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -100,7 +102,7 @@ fun HomeScreen(
         // Continue chatting
         if (recentChats.isNotEmpty()) {
             item {
-                SectionHeader("Continue chatting")
+                SectionHeader(stringResource(R.string.home_continue))
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     recentChats.take(5).forEach { chat ->
                         val char = characters.find { it.id == chat.characterId }
@@ -113,7 +115,7 @@ fun HomeScreen(
 
         // Discover categories
         item {
-            SectionHeader("Discover", onSeeAll)
+            SectionHeader(stringResource(R.string.home_discover), onSeeAll)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -162,7 +164,7 @@ private fun SectionHeader(title: String, onSeeAll: (() -> Unit)? = null) {
         Spacer(Modifier.weight(1f))
         if (onSeeAll != null) {
             TextButton(onClick = onSeeAll) {
-                Text("See all", color = AccentElectric)
+                Text(stringResource(R.string.home_see_all), color = AccentElectric)
             }
         }
     }
@@ -253,7 +255,7 @@ private fun ContinueChatRow(chat: ChatEntity, character: CharacterEntity?, onCli
         Column(Modifier.weight(1f)) {
             Text(character?.name ?: chat.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Text(
-                chat.lastMessage.ifBlank { "Start chatting…" },
+                chat.lastMessage.ifBlank { stringResource(R.string.home_start_chatting) },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

@@ -140,8 +140,8 @@ class ChatViewModel @Inject constructor(
                         chatRepository.updateMessageContent(assistantId, "⚠️ $msg", false)
                     } catch (e: Exception) {
                         if (e.message?.contains("canceled", true) != true) {
-                            _error.value = "Connection error. Check internet or backend."
-                            chatRepository.updateMessageContent(assistantId, "⚠️ Connection failed", false)
+                            _error.value = "Connection failed. Open Settings → Proxy, set OpenRouter API Key and mode Auto or OpenRouter Direct."
+                            chatRepository.updateMessageContent(assistantId, "⚠️ Connection failed — configure OpenRouter key in Proxy settings", false)
                         }
                     } finally {
                         _isGenerating.value = false

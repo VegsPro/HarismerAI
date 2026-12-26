@@ -1,6 +1,5 @@
 package com.harismer.ai.ui.screens.proxy
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,9 +9,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.harismer.ai.R
@@ -32,6 +32,10 @@ fun ProxySettingsScreen(onBack: () -> Unit, vm: ProxySettingsViewModel = hiltVie
     var user by remember(cfg.username) { mutableStateOf(cfg.username) }
     var pass by remember(cfg.password) { mutableStateOf(cfg.password) }
     var relay by remember(cfg.relayUrl) { mutableStateOf(cfg.relayUrl) }
+    var orKey by remember(cfg.openRouterApiKey) { mutableStateOf(cfg.openRouterApiKey) }
+    var orModel by remember(cfg.openRouterModel) { mutableStateOf(cfg.openRouterModel) }
+    var backendUrl by remember(cfg.backendUrl) { mutableStateOf(cfg.backendUrl) }
+    var showKey by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -52,7 +56,6 @@ fun ProxySettingsScreen(onBack: () -> Unit, vm: ProxySettingsViewModel = hiltVie
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            // Status card
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 shape = RoundedCornerShape(14.dp)
@@ -61,9 +64,9 @@ fun ProxySettingsScreen(onBack: () -> Unit, vm: ProxySettingsViewModel = hiltVie
                     StatusRow(stringResource(R.string.proxy_status), statusText(diag.status))
                     StatusRow(stringResource(R.string.proxy_current_route), diag.currentRoute)
                     StatusRow(stringResource(R.string.diag_latency), if (diag.latencyMs >= 0) stringResource(R.string.ms_unit, diag.latencyMs.toInt()) else "—")
-                    StatusRow(stringResource(R.string.diag_internet), yesNo(diag.internet))
-                    StatusRow(stringResource(R.string.diag_backend), yesNo(diag.backend))
-                    StatusRow(stringResource(R.string.diag_openrouter), yesNo(diag.openRouter))
+                    StatusRow(stringResource(R.string.diag_internet), if (diag.internet) "✓" else "✗")
+                    StatusRow(stringResource(R.string.diag_backend), if (diag.backend) "✓" else "✗")
+                    StatusRow(stringResource(R.string.diag_openrouter), if (diag.openRouter) "✓" else "✗")
                     if (diag.lastError.isNotBlank()) {
                         Text(diag.lastError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
@@ -74,11 +77,30 @@ fun ProxySettingsScreen(onBack: () -> Unit, vm: ProxySettingsViewModel = hiltVie
             Spacer(Modifier.height(8.dp))
             ProxyMode.entries.forEach { mode ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(modeLabel(mode))
+                    Text(modeLabel(mode), style = MaterialTheme.typography.bodyMedium)
                     RadioButton(selected = cfg.mode == mode, onClick = { vm.setMode(mode) })
                 }
             }
             Spacer(Modifier.height(12.dp))
+            Text("OpenRouter", fontWeight = FontWeight.SemiBold, color = AccentElectric)
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                orKey, { orKey = it },
+                label = { Text("OpenRouter API Key") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    TextButton(onClick = { showKey = !showKey }) { Text(if (showKey) "Hide" else "Show") }
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(orModel, { orModel = it }, label = { Text("Model (e.g. openrouter/free)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(backendUrl, { backendUrl = it }, label = { Text("Backend / Worker URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.proxy_type), fontWeight = FontWeight.SemiBold, color = AccentElectric)
+            Spacer(Modifier.height(8.dp))
             OutlinedTextField(host, { host = it }, label = { Text(stringResource(R.string.proxy_host)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(port, { port = it.filter { c -> c.isDigit() } }, label = { Text(stringResource(R.string.proxy_port)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
@@ -92,22 +114,17 @@ fun ProxySettingsScreen(onBack: () -> Unit, vm: ProxySettingsViewModel = hiltVie
             Button(
                 onClick = {
                     vm.save(
-                        host = host,
-                        port = port.toIntOrNull() ?: 8080,
-                        user = user,
-                        pass = pass,
-                        relay = relay
+                        host = host, port = port.toIntOrNull() ?: 8080,
+                        user = user, pass = pass, relay = relay,
+                        orKey = orKey.trim(), orModel = orModel.trim(),
+                        backendUrl = backendUrl.trim()
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = AccentElectric)
             ) { Text(stringResource(R.string.save)) }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = { vm.test() },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !testing
-            ) {
+            OutlinedButton(onClick = { vm.test() }, modifier = Modifier.fillMaxWidth(), enabled = !testing) {
                 Text(if (testing) stringResource(R.string.status_connecting) else stringResource(R.string.proxy_test))
             }
             Spacer(Modifier.height(24.dp))
@@ -130,6 +147,7 @@ private fun modeLabel(mode: ProxyMode) = when (mode) {
     ProxyMode.HTTP -> stringResource(R.string.proxy_mode_http)
     ProxyMode.SOCKS5 -> stringResource(R.string.proxy_mode_socks5)
     ProxyMode.RELAY -> stringResource(R.string.proxy_mode_relay)
+    ProxyMode.OPENROUTER_DIRECT -> "OpenRouter Direct"
 }
 
 @Composable
@@ -144,6 +162,3 @@ private fun statusText(s: ConnectionStatus) = when (s) {
     ConnectionStatus.FAILED -> stringResource(R.string.status_failed)
     ConnectionStatus.UNKNOWN -> "—"
 }
-
-@Composable
-private fun yesNo(v: Boolean) = if (v) "✓" else "✗"
