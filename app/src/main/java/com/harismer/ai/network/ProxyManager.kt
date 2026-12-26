@@ -141,7 +141,8 @@ class ProxyManager @Inject constructor(
         }
     }
 
-    suspend fun selectRoute(cfg: ProxyConfig = config.first()): String = mutex.withLock {
+    suspend fun selectRoute(cfg: ProxyConfig? = null): String = mutex.withLock {
+        val cfg = cfg ?: config.first()
         val now = System.currentTimeMillis()
         if (cachedRoute != null && now < cacheUntil) return cachedRoute!!
 
