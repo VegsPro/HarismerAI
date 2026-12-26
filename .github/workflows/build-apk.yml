@@ -20,14 +20,16 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
 
       - name: Decode keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > harismer-release.keystore
           ls -la harismer-release.keystore
 
-      - name: Grant execute
-        run: chmod +x gradlew || true
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -39,15 +41,24 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew assembleRelease --stacktrace
-          find app/build/outputs -name "*.apk" -ls
+          yes | sdkmanager --licenses || true
+          ./gradlew assembleRelease --stacktrace --no-daemon
+          find app/build/outputs -name "*.apk" -ls || true
 
       - name: Verify signature
         run: |
-          $ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner verify --verbose --print-certs \
-            app/build/outputs/apk/release/app-release.apk || \
-          $ANDROID_HOME/build-tools/*/apksigner verify --verbose --print-certs \
-            app/build/outputs/apk/release/app-release.apk
+          APK=app/build/outputs/apk/release/app-release.apk
+          if [ -f "$APK" ]; then
+            AS=$(find $ANDROID_HOME/build-tools -name apksigner 2>/dev/null | head -1)
+            if [ -n "$AS" ]; then
+              $AS verify --verbose --print-certs "$APK"
+            else
+              echo "apksigner not found, skipping verify"
+            fi
+          else
+            echo "APK not found"
+            exit 1
+          fi
 
       - name: Rename APK
         run: |
@@ -64,18 +75,17 @@ jobs:
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
-        if: github.ref == 'refs/heads/main'
+        if: success()
         with:
           tag_name: v1.0.0
           name: HarismerAI v1.0.0
           body: |
             ## HarismerAI v1.0.0
-            - Full Jetpack Compose UI (Home, Discover, Create, Chats, Profile)
-            - Local Room database for characters, chats, memory
-            - Streaming chat via secure Cloudflare Worker proxy
+            - Jetpack Compose UI (Home, Discover, Create, Chats, Profile)
+            - Local Room database
+            - Streaming chat via Cloudflare Worker proxy
             - Dark / Light / System themes
-            - Pre-seeded characters + custom character creator
-            - Signed with APK Signature Scheme v1 + v2 + v3
+            - Signed APK (v1 + v2 + v3)
           files: dist/HarismerAI-v1.0.0-release.apk
           draft: false
           prerelease: false
