@@ -1,0 +1,83 @@
+name: Build Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > harismer-release.keystore
+          ls -la harismer-release.keystore
+
+      - name: Grant execute
+        run: chmod +x gradlew || true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/harismer-release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease --stacktrace
+          find app/build/outputs -name "*.apk" -ls
+
+      - name: Verify signature
+        run: |
+          $ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner verify --verbose --print-certs \
+            app/build/outputs/apk/release/app-release.apk || \
+          $ANDROID_HOME/build-tools/*/apksigner verify --verbose --print-certs \
+            app/build/outputs/apk/release/app-release.apk
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/HarismerAI-v1.0.0-release.apk
+          ls -lh dist/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HarismerAI-v1.0.0-release
+          path: dist/HarismerAI-v1.0.0-release.apk
+          retention-days: 30
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: v1.0.0
+          name: HarismerAI v1.0.0
+          body: |
+            ## HarismerAI v1.0.0
+            - Full Jetpack Compose UI (Home, Discover, Create, Chats, Profile)
+            - Local Room database for characters, chats, memory
+            - Streaming chat via secure Cloudflare Worker proxy
+            - Dark / Light / System themes
+            - Pre-seeded characters + custom character creator
+            - Signed with APK Signature Scheme v1 + v2 + v3
+          files: dist/HarismerAI-v1.0.0-release.apk
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

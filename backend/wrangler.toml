@@ -1,0 +1,7 @@
+name = "harismer-ai-proxy"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# Secrets (set via CLI, never commit):
+# OPENROUTER_API_KEY
+# OPENROUTER_MODEL
